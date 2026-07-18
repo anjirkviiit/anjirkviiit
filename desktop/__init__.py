@@ -1,0 +1,1 @@
+"""SalonPro Windows desktop client."""

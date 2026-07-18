@@ -1,0 +1,34 @@
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: salonpro
+      POSTGRES_USER: salonpro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-salonpro-local}
+    volumes:
+      - salonpro-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salonpro -d salonpro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      SALONPRO_DATABASE_URL: postgresql+psycopg://salonpro:${POSTGRES_PASSWORD:-salonpro-local}@database:5432/salonpro
+      SALONPRO_JWT_SECRET: ${SALONPRO_JWT_SECRET:-replace-this-development-secret-now}
+      SALONPRO_ENVIRONMENT: ${SALONPRO_ENVIRONMENT:-development}
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  salonpro-data:
