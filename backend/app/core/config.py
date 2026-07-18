@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     environment: str = "development"
     api_prefix: str = "/api/v1"
     database_url: str = "postgresql+psycopg://salonpro:salonpro@localhost:5432/salonpro"
-    jwt_secret: str = Field(default="change-me-in-production", min_length=16)
+    jwt_secret: str = Field(default="development-secret-change-me-now", min_length=32)
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 480
     loyalty_points_per_currency: float = 1.0

@@ -2,7 +2,6 @@ import os
 import sys
 from datetime import datetime
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -78,8 +77,7 @@ class FormDialog(QDialog):
         for label, widget in fields:
             layout.addRow(label, widget)
         buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Save
-            | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -87,9 +85,7 @@ class FormDialog(QDialog):
 
 
 class DataPage(QWidget):
-    def __init__(
-        self, title: str, columns: list[str], add_label: str | None = None
-    ) -> None:
+    def __init__(self, title: str, columns: list[str], add_label: str | None = None) -> None:
         super().__init__()
         layout = QVBoxLayout(self)
         toolbar = QHBoxLayout()
@@ -225,9 +221,7 @@ class MainWindow(QMainWindow):
         return page
 
     def build_invoices(self) -> DataPage:
-        page = DataPage(
-            "Checkout", ["Created", "Customer ID", "Status", "Total"], "New checkout"
-        )
+        page = DataPage("Checkout", ["Created", "Customer ID", "Status", "Total"], "New checkout")
         page.add_button.clicked.connect(self.checkout)
         page.refresh_button.clicked.connect(self.load_invoices)
         self.invoices_page = page
@@ -301,7 +295,12 @@ class MainWindow(QMainWindow):
         self.safely(
             lambda: self.invoices_page.populate(
                 [
-                    [i["created_at"][:16].replace("T", " "), i["customer_id"], i["status"], i["total"]]
+                    [
+                        i["created_at"][:16].replace("T", " "),
+                        i["customer_id"],
+                        i["status"],
+                        i["total"],
+                    ]
                     for i in self.api.get("/invoices")
                 ]
             )
@@ -311,7 +310,13 @@ class MainWindow(QMainWindow):
         self.safely(
             lambda: self.products_page.populate(
                 [
-                    [p["sku"], p["name"], p["retail_price"], p["stock_quantity"], p["reorder_level"]]
+                    [
+                        p["sku"],
+                        p["name"],
+                        p["retail_price"],
+                        p["stock_quantity"],
+                        p["reorder_level"],
+                    ]
                     for p in self.api.get("/products")
                 ]
             )
@@ -320,19 +325,28 @@ class MainWindow(QMainWindow):
     def load_insights(self) -> None:
         self.safely(
             lambda: self.insights_page.populate(
-                [[p["period"], p["forecast_sales"]] for p in self.api.get("/analytics/sales-forecast")]
+                [
+                    [p["period"], p["forecast_sales"]]
+                    for p in self.api.get("/analytics/sales-forecast")
+                ]
             )
         )
 
     def add_customer(self) -> None:
         name, phone, email = QLineEdit(), QLineEdit(), QLineEdit()
-        dialog = FormDialog("New customer", [("Full name", name), ("Phone", phone), ("Email", email)])
+        dialog = FormDialog(
+            "New customer", [("Full name", name), ("Phone", phone), ("Email", email)]
+        )
         if dialog.exec():
             self.safely(
                 lambda: (
                     self.api.post(
                         "/customers",
-                        {"full_name": name.text(), "phone": phone.text(), "email": email.text() or None},
+                        {
+                            "full_name": name.text(),
+                            "phone": phone.text(),
+                            "email": email.text() or None,
+                        },
                     ),
                     self.load_customers(),
                 )
@@ -411,23 +425,26 @@ class MainWindow(QMainWindow):
         for value in customers:
             customer.addItem(value["full_name"], value["id"])
         for value in services:
-            service.addItem(f'{value["name"]} · {value["price"]}', value)
+            service.addItem(f"{value['name']} · {value['price']}", value)
         dialog = FormDialog("New checkout", [("Customer", customer), ("Service", service)])
         if dialog.exec():
+
             def run() -> None:
                 selected = service.currentData()
                 invoice = self.api.post(
                     "/invoices",
                     {
                         "customer_id": customer.currentData(),
-                        "items": [{"item_type": "service", "reference_id": selected["id"], "quantity": 1}],
+                        "items": [
+                            {"item_type": "service", "reference_id": selected["id"], "quantity": 1}
+                        ],
                     },
                 )
                 self.api.post(
-                    f'/invoices/{invoice["id"]}/payments',
+                    f"/invoices/{invoice['id']}/payments",
                     {"amount": invoice["total"], "method": "cash"},
                 )
-                QMessageBox.information(self, "Checkout complete", f'Paid {invoice["total"]}')
+                QMessageBox.information(self, "Checkout complete", f"Paid {invoice['total']}")
                 self.load_invoices()
 
             self.safely(run)

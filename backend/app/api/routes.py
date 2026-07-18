@@ -1,6 +1,6 @@
 import uuid
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import httpx
@@ -76,9 +76,7 @@ def audit(db: Session, user: User, action: str, entity: object) -> None:
 def bootstrap(request: BootstrapRequest, db: Session = Depends(get_db)) -> Token:
     if db.scalar(select(func.count()).select_from(Organization)):
         raise HTTPException(409, "Bootstrap has already been completed")
-    organization = Organization(
-        name=request.salon_name, currency=request.currency.upper()
-    )
+    organization = Organization(name=request.salon_name, currency=request.currency.upper())
     db.add(organization)
     db.flush()
     owner = User(
@@ -98,9 +96,7 @@ def bootstrap(request: BootstrapRequest, db: Session = Depends(get_db)) -> Token
 
 
 @router.post("/auth/token", response_model=Token)
-def login(
-    form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
-) -> Token:
+def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)) -> Token:
     user = db.scalar(select(User).where(User.email == form.username.lower()))
     if not user or not user.active or not verify_password(form.password, user.password_hash):
         raise HTTPException(401, "Incorrect email or password")
@@ -117,9 +113,7 @@ def me(user: User = Depends(get_current_user)) -> User:
 
 
 @router.get("/users", response_model=list[UserRead])
-def list_users(
-    db: Session = Depends(get_db), user: User = Depends(get_current_user)
-) -> list[User]:
+def list_users(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> list[User]:
     return list(
         db.scalars(
             select(User)
@@ -226,7 +220,7 @@ def list_appointments(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> list[Appointment]:
-    start = start or datetime.now(timezone.utc).replace(hour=0, minute=0, second=0)
+    start = start or datetime.now(UTC).replace(hour=0, minute=0, second=0)
     end = end or start + timedelta(days=7)
     query = (
         select(Appointment)
@@ -277,9 +271,7 @@ def add_appointment(
     conflict = db.scalar(
         select(Appointment.id).where(
             Appointment.staff_id == staff.id,
-            Appointment.status.not_in(
-                [AppointmentStatus.cancelled, AppointmentStatus.no_show]
-            ),
+            Appointment.status.not_in([AppointmentStatus.cancelled, AppointmentStatus.no_show]),
             Appointment.starts_at < ends_at,
             Appointment.ends_at > request.starts_at,
         )
@@ -444,9 +436,7 @@ def send_campaign(
         )
     )
     provider = (
-        TwilioSMSProvider()
-        if campaign.channel == CampaignChannel.sms
-        else MetaWhatsAppProvider()
+        TwilioSMSProvider() if campaign.channel == CampaignChannel.sms else MetaWhatsAppProvider()
     )
     try:
         for recipient in recipients:
@@ -469,7 +459,7 @@ def sales_forecast(
     db: Session = Depends(get_db),
     user: User = Depends(require_roles(Role.owner, Role.manager)),
 ) -> list[ForecastPoint]:
-    since = datetime.now(timezone.utc) - timedelta(days=365)
+    since = datetime.now(UTC) - timedelta(days=365)
     invoices = db.execute(
         select(Invoice.paid_at, Invoice.total).where(
             Invoice.organization_id == user.organization_id,
@@ -506,8 +496,7 @@ def product_recommendations(
         select(Product, func.coalesce(func.sum(InvoiceItem.quantity), 0).label("sales"))
         .outerjoin(
             InvoiceItem,
-            (InvoiceItem.reference_id == Product.id)
-            & (InvoiceItem.item_type == "product"),
+            (InvoiceItem.reference_id == Product.id) & (InvoiceItem.item_type == "product"),
         )
         .where(
             Product.organization_id == user.organization_id,
@@ -531,12 +520,12 @@ def product_recommendations(
 
 
 @router.get("/dashboard")
-def dashboard(
-    db: Session = Depends(get_db), user: User = Depends(get_current_user)
-) -> dict:
-    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+def dashboard(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     appointments = db.scalar(
-        select(func.count()).select_from(Appointment).where(
+        select(func.count())
+        .select_from(Appointment)
+        .where(
             Appointment.organization_id == user.organization_id,
             Appointment.starts_at >= today,
             Appointment.starts_at < today + timedelta(days=1),
@@ -550,7 +539,9 @@ def dashboard(
         )
     )
     low_stock = db.scalar(
-        select(func.count()).select_from(Product).where(
+        select(func.count())
+        .select_from(Product)
+        .where(
             Product.organization_id == user.organization_id,
             Product.active.is_(True),
             Product.stock_quantity <= Product.reorder_level,

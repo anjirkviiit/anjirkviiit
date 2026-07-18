@@ -24,23 +24,17 @@ class SalonProAPI:
 
     def get(self, path: str, **params: Any) -> Any:
         return self._handle(
-            self._client.get(
-                f"{self.base_url}{path}", params=params, headers=self._headers()
-            )
+            self._client.get(f"{self.base_url}{path}", params=params, headers=self._headers())
         )
 
     def post(self, path: str, payload: dict[str, Any]) -> Any:
         return self._handle(
-            self._client.post(
-                f"{self.base_url}{path}", json=payload, headers=self._headers()
-            )
+            self._client.post(f"{self.base_url}{path}", json=payload, headers=self._headers())
         )
 
     def patch(self, path: str, payload: dict[str, Any]) -> Any:
         return self._handle(
-            self._client.patch(
-                f"{self.base_url}{path}", json=payload, headers=self._headers()
-            )
+            self._client.patch(f"{self.base_url}{path}", json=payload, headers=self._headers())
         )
 
     def _headers(self) -> dict[str, str]:

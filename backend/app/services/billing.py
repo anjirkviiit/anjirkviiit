@@ -99,7 +99,9 @@ def add_payment(db: Session, invoice_id: uuid.UUID, request: PaymentCreate, user
         raise HTTPException(404, "Invoice not found")
     if invoice.status != InvoiceStatus.draft:
         raise HTTPException(409, "Only draft invoices can receive payments")
-    paid = db.scalar(select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.invoice_id == invoice.id))
+    paid = db.scalar(
+        select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.invoice_id == invoice.id)
+    )
     if Decimal(paid) + request.amount > invoice.total:
         raise HTTPException(422, "Payment exceeds outstanding balance")
     invoice.payments.append(
@@ -125,9 +127,7 @@ def _complete_invoice(db: Session, invoice: Invoice) -> None:
     customer = db.scalar(
         select(Customer).where(Customer.id == invoice.customer_id).with_for_update()
     )
-    points = int(
-        invoice.total * Decimal(str(settings.loyalty_points_per_currency))
-    )
+    points = int(invoice.total * Decimal(str(settings.loyalty_points_per_currency)))
     customer.loyalty_points += points
     invoice.status = InvoiceStatus.paid
     invoice.paid_at = utcnow()

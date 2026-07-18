@@ -19,7 +19,7 @@ services:
     restart: unless-stopped
     environment:
       SALONPRO_DATABASE_URL: postgresql+psycopg://salonpro:${POSTGRES_PASSWORD:-salonpro-local}@database:5432/salonpro
-      SALONPRO_JWT_SECRET: ${SALONPRO_JWT_SECRET:-replace-this-development-secret}
+      SALONPRO_JWT_SECRET: ${SALONPRO_JWT_SECRET:-replace-this-development-secret-now}
       SALONPRO_ENVIRONMENT: ${SALONPRO_ENVIRONMENT:-development}
     ports:
       - "8000:8000"

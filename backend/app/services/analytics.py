@@ -26,7 +26,9 @@ def linear_forecast(
         if month == 13:
             year, month = year + 1, 1
         predicted = max(0, intercept + slope * (count - 1 + offset))
-        result.append((f"{year:04d}-{month:02d}", Decimal(str(predicted)).quantize(Decimal("0.01"))))
+        result.append(
+            (f"{year:04d}-{month:02d}", Decimal(str(predicted)).quantize(Decimal("0.01")))
+        )
     return result
 
 

@@ -1,7 +1,7 @@
-import enum
 import uuid
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -22,17 +22,17 @@ from backend.app.database import Base
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
-class Role(str, enum.Enum):
+class Role(StrEnum):
     owner = "owner"
     manager = "manager"
     receptionist = "receptionist"
     stylist = "stylist"
 
 
-class AppointmentStatus(str, enum.Enum):
+class AppointmentStatus(StrEnum):
     booked = "booked"
     confirmed = "confirmed"
     completed = "completed"
@@ -40,26 +40,26 @@ class AppointmentStatus(str, enum.Enum):
     no_show = "no_show"
 
 
-class InvoiceStatus(str, enum.Enum):
+class InvoiceStatus(StrEnum):
     draft = "draft"
     paid = "paid"
     void = "void"
     refunded = "refunded"
 
 
-class PaymentMethod(str, enum.Enum):
+class PaymentMethod(StrEnum):
     cash = "cash"
     card = "card"
     bank = "bank"
     wallet = "wallet"
 
 
-class CampaignChannel(str, enum.Enum):
+class CampaignChannel(StrEnum):
     sms = "sms"
     whatsapp = "whatsapp"
 
 
-class CampaignStatus(str, enum.Enum):
+class CampaignStatus(StrEnum):
     draft = "draft"
     queued = "queued"
     sent = "sent"

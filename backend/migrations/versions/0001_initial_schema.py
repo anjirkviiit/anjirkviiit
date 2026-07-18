@@ -3,10 +3,11 @@
 Revision ID: 0001
 Revises:
 """
+
 from alembic import op
 
-from backend.app.database import Base
 from backend.app import models  # noqa: F401
+from backend.app.database import Base
 
 revision = "0001"
 down_revision = None
